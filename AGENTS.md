@@ -1,14 +1,8 @@
 # AGENTS.md
 
 Single-page personal site: one hand-written `index.html` and `jluszcz.tf` for all
-the AWS infrastructure. There is no build system, no package.json, and no test
-suite. The automated checks are `terraform fmt`/`validate`, run both by
-`pre-commit` (see `.pre-commit-config.yaml`) and by
-`.github/workflows/ci.yml`, a thin caller of
-`jluszcz/github-utils/.github/workflows/terraform-ci.yml`; and HTML/CSS
-validation of `index.html` with the W3C Nu validator (`vnu-jar`), run only in
-CI's `html` job so local development needs no Java. Dependabot does not bump
-the `vnu-jar` pin in that job.
+the AWS infrastructure. HTML validation (`vnu-jar`) runs only in CI so local
+development needs no Java; Dependabot does not bump its pin, so update it by hand.
 
 See `README.md` for the infrastructure overview and deploy steps.
 
@@ -47,15 +41,11 @@ encryption only applies to new objects. After the apply, re-upload the object
 
 The minified HTML is written to `index.min`, which has no file extension, so the
 AWS CLI infers no MIME type and defaults to `binary/octet-stream`. The page still
-renders — browsers sniff it — which is why this was wrong in production for a
-long time without anyone noticing, and why adding a `nosniff` header would have
-broken the site. `.github/workflows/minify-and-upload-to-s3.yml` passes
-`--content-type "text/html; charset=utf-8"`.
+renders — browsers sniff it — so a missing content type goes unnoticed until a
+`nosniff` header breaks the site.
 
 ## Every deploy invalidates CloudFront
 
 `default_ttl` is 24h and `min_ttl` is 1h, so without an invalidation a green
-deploy still serves the old page for up to a day. The workflow creates the
-invalidation and waits for it to complete, so a passing check means the change is
-actually live. It reads the distribution ID from the
-`CLOUDFRONT_DISTRIBUTION_ID` repository secret.
+deploy would still serve the old page for up to a day. The deploy waits for the
+invalidation, so a passing check means the change is actually live.
