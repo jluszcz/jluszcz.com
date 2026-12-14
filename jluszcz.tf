@@ -281,10 +281,8 @@ resource "aws_iam_role" "github" {
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" : "sts.amazonaws.com"
+            "token.actions.githubusercontent.com:sub" : "repo:jluszcz/${var.site_url}:ref:refs/heads/main"
           }
-          StringLike = {
-            "token.actions.githubusercontent.com:sub" : "repo:jluszcz/${var.site_url}:*"
-          },
         }
       }
     ]

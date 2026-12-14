@@ -17,7 +17,7 @@ Managed with Terraform (state stored in S3 at `jluszcz-tf-state`):
 - **CloudFront** — CDN distribution with HTTPS redirect, HTTP/2+3, and OAC-based S3 access
 - **ACM** — TLS certificate for `jluszcz.com` and `www.jluszcz.com`
 - **Route 53** — hosted zone with A records for apex and `www`, plus a TXT record for Bluesky ATProto verification
-- **IAM** — OIDC-based GitHub Actions role scoped to `s3:PutObject` on `index.html`, plus invalidating the site's CloudFront distribution
+- **IAM** — OIDC-based GitHub Actions role, assumable only from `main`, scoped to `s3:PutObject` on `index.html`, plus invalidating the site's CloudFront distribution
 
 ## Deployment
 
