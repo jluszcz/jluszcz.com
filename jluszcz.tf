@@ -1,8 +1,21 @@
 terraform {
+  # 1.10 is the floor for use_lockfile below.
+  required_version = ">= 1.10"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.37"
+    }
+  }
+
   backend "s3" {
     bucket = "jluszcz-tf-state"
     key    = "jluszcz.com"
     region = "us-east-2"
+
+    # S3-native locking; no DynamoDB table required.
+    use_lockfile = true
   }
 }
 
