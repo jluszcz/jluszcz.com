@@ -10,6 +10,16 @@ updates:
           - "*"
     assignees:
       - "jluszcz"
+  - package-ecosystem: "npm"
+    directory: "/.github/tools"
+    schedule:
+      interval: "monthly"
+    groups:
+      all-npm:
+        patterns:
+          - "*"
+    assignees:
+      - "jluszcz"
   - package-ecosystem: "terraform"
     directory: "/"
     schedule:

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "devDependencies": {
+    "html-minifier-terser": "7.2.0",
+    "vnu-jar": "26.12.22"
+  }
+}

@@ -2,3 +2,4 @@
 .envrc
 .terraform-validate/
 .terraform/
+node_modules/

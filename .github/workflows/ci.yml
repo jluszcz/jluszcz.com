@@ -27,4 +27,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Validate HTML/CSS
-        run: npx --yes vnu-jar@26.11.19 --also-check-css --Werror index.html
+        run: |
+          npm ci --prefix .github/tools
+          .github/tools/node_modules/.bin/vnu --also-check-css --Werror index.html

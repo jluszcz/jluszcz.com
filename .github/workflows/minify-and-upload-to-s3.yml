@@ -18,8 +18,10 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Minify HTML
+        # Install scripts stay off because this job can assume the deploy role.
         run: |
-          npx html-minifier-terser \
+          npm ci --prefix .github/tools --ignore-scripts
+          .github/tools/node_modules/.bin/html-minifier-terser \
             --collapse-whitespace \
             --remove-comments \
             --minify-css true \
