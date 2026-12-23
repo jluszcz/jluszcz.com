@@ -2,7 +2,9 @@
 
 Single-page personal site: one hand-written `index.html` and `jluszcz.tf` for all
 the AWS infrastructure. HTML validation (`vnu-jar`) runs only in CI so local
-development needs no Java; Dependabot does not bump its pin, so update it by hand.
+development needs no Java. The npm tools the workflows run are pinned in
+`.github/tools/package.json` rather than inline because Dependabot only bumps
+versions it finds in a manifest.
 
 See `README.md` for the infrastructure overview and deploy steps.
 
