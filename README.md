@@ -6,7 +6,7 @@ Jacob Luszcz's personal website — a static HTML page with social media links.
 
 ## Overview
 
-- `index.html` — single-page site built with Bootstrap 5 and Font Awesome icons
+- `index.html` — single-page site built with Bootstrap 5 and inline Font Awesome icons
 - `jluszcz.tf` — Terraform configuration for AWS infrastructure
 
 ## Infrastructure

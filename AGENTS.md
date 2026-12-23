@@ -22,6 +22,12 @@ Because the bucket blocks public access and is readable only through
 CloudFront's OAC, a file `index.html` references but that was never uploaded
 returns **403, not 404**. Don't read that as a permissions bug.
 
+## The icon credit must stay a `<!--!` comment
+
+The Font Awesome icons are CC BY 4.0, so the served page has to carry the
+credit. The deploy minifies with `--remove-comments`, which spares only comments
+that start with `!`.
+
 ## The bucket must use SSE-S3
 
 `sse_algorithm` is `AES256`, and changing it to `aws:kms` takes the whole site
