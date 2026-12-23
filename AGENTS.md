@@ -18,10 +18,6 @@ Otherwise the upload fails with `AccessDenied`.
 The same ordering applies to any new AWS API the workflow calls: apply first,
 then merge.
 
-Because the bucket blocks public access and is readable only through
-CloudFront's OAC, a file `index.html` references but that was never uploaded
-returns **403, not 404**. Don't read that as a permissions bug.
-
 ## The icon credit must stay a `<!--!` comment
 
 The Font Awesome icons are CC BY 4.0, so the served page has to carry the
@@ -48,9 +44,9 @@ encryption only applies to new objects. After the apply, re-upload the object
 ## Uploads must set `--content-type` explicitly
 
 The minified HTML is written to `index.min`, which has no file extension, so the
-AWS CLI infers no MIME type and defaults to `binary/octet-stream`. The page still
-renders — browsers sniff it — so a missing content type goes unnoticed until a
-`nosniff` header breaks the site.
+AWS CLI infers no MIME type and defaults to `binary/octet-stream`. CloudFront
+sends `X-Content-Type-Options: nosniff`, so browsers would download the page
+instead of rendering it.
 
 ## Every deploy invalidates CloudFront
 

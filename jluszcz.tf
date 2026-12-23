@@ -95,18 +95,30 @@ resource "aws_s3_bucket_versioning" "site" {
   }
 }
 
-resource "aws_s3_bucket_website_configuration" "site" {
-  bucket = aws_s3_bucket.site.id
-
-  index_document {
-    suffix = "index.html"
-  }
-}
-
 data "aws_iam_policy_document" "site" {
   statement {
     actions   = ["s3:GetObject"]
     resources = ["${aws_s3_bucket.site.arn}/*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+
+      values = [aws_cloudfront_distribution.site.arn]
+    }
+  }
+
+  # Without this, S3 answers a request for a missing key with 403 rather than 404. It
+  # doesn't expose a listing: the default root object answers "/", and the cache policy
+  # drops the query strings that S3's list API needs.
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.site.arn]
 
     principals {
       type        = "Service"
@@ -165,6 +177,35 @@ resource "aws_cloudfront_origin_access_control" "site_distribution_oac" {
   signing_protocol                  = "sigv4"
 }
 
+# Caches Brotli and gzip variants, and takes the page's lifetime from the
+# Cache-Control header the deploy uploads it with.
+data "aws_cloudfront_cache_policy" "caching_optimized" {
+  name = "Managed-CachingOptimized"
+}
+
+resource "aws_cloudfront_response_headers_policy" "site" {
+  name    = replace(var.site_url, ".", "-")
+  comment = "Security headers for ${var.site_url}"
+
+  security_headers_config {
+    # Browsers remember this and refuse plain HTTP until it lapses, so max-age
+    # is also how long the site would stay unreachable if it ever lost HTTPS.
+    strict_transport_security {
+      access_control_max_age_sec = 2592000 # 30 days
+      override                   = true
+    }
+
+    content_type_options {
+      override = true
+    }
+
+    referrer_policy {
+      referrer_policy = "strict-origin-when-cross-origin"
+      override        = true
+    }
+  }
+}
+
 resource "aws_cloudfront_distribution" "site" {
   origin {
     domain_name              = aws_s3_bucket.site.bucket_domain_name
@@ -184,19 +225,10 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods   = ["GET", "HEAD"]
     target_origin_id = "site_bucket_origin"
 
-    forwarded_values {
-      query_string = false
-
-      cookies {
-        forward = "none"
-      }
-    }
-
-    viewer_protocol_policy = "redirect-to-https"
-    min_ttl                = 3600
-    default_ttl            = 86400
-    max_ttl                = 604800
-    compress               = true
+    cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
+    viewer_protocol_policy     = "redirect-to-https"
+    compress                   = true
   }
 
   price_class = "PriceClass_All"
@@ -231,10 +263,34 @@ resource "aws_route53_record" "site" {
   }
 }
 
+resource "aws_route53_record" "site_ipv6" {
+  zone_id = aws_route53_zone.zone.zone_id
+  name    = var.site_url
+  type    = "AAAA"
+
+  alias {
+    name                   = aws_cloudfront_distribution.site.domain_name
+    zone_id                = aws_cloudfront_distribution.site.hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
 resource "aws_route53_record" "site_www" {
   zone_id = aws_route53_zone.zone.zone_id
   name    = "www.${var.site_url}"
   type    = "A"
+
+  alias {
+    name                   = aws_cloudfront_distribution.site.domain_name
+    zone_id                = aws_cloudfront_distribution.site.hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
+resource "aws_route53_record" "site_www_ipv6" {
+  zone_id = aws_route53_zone.zone.zone_id
+  name    = "www.${var.site_url}"
+  type    = "AAAA"
 
   alias {
     name                   = aws_cloudfront_distribution.site.domain_name
