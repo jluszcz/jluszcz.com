@@ -54,6 +54,9 @@ renders — browsers sniff it — so a missing content type goes unnoticed until
 
 ## Every deploy invalidates CloudFront
 
-`default_ttl` is 24h and `min_ttl` is 1h, so without an invalidation a green
+The page is uploaded with `s-maxage=86400`, so without an invalidation a green
 deploy would still serve the old page for up to a day. The deploy waits for the
-invalidation, so a passing check means the change is actually live.
+invalidation, so a passing check means the change is actually live. An
+invalidation can't reach browsers, which is why `max-age` is 0. `no-cache` is not
+a substitute: it applies to CloudFront too, leaving the edge lifetime to the
+distribution's minimum TTL.
