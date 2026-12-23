@@ -25,15 +25,18 @@ Pushing to `main` triggers the [Minify and Upload to S3](.github/workflows/minif
 workflow, which assumes an IAM role via OIDC, minifies `index.html`, uploads it
 to the bucket, and then invalidates the CloudFront distribution.
 
-Two things the deploy depends on:
+Three things the deploy depends on:
 
 - **The upload sets `--content-type` explicitly.** The minified HTML is written
   to `index.min`, which has no extension for the CLI to infer a MIME type from,
   so without it the page is served as `binary/octet-stream` and only renders
   because browsers sniff it.
+- **The upload sets `Cache-Control: public, max-age=0, s-maxage=86400`.** Browsers
+  revalidate on every visit, and CloudFront keeps the page until it is
+  invalidated, or for a day at most.
 - **The `CLOUDFRONT_DISTRIBUTION_ID` repository secret** must be set, or the
-  invalidation step fails. Cache TTLs run to 24h, so without the invalidation a
-  successful deploy still serves the old page. Get the value from Terraform:
+  invalidation step fails. Without the invalidation, CloudFront can serve the old
+  page for up to a day after a successful deploy. Get the value from Terraform:
 
   ```sh
   gh secret set CLOUDFRONT_DISTRIBUTION_ID --body "$(terraform output -raw cloudfront_distribution_id)"
