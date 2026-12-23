@@ -14,9 +14,9 @@ Jacob Luszcz's personal website — a static HTML page with social media links.
 Managed with Terraform (state stored in S3 at `jluszcz-tf-state`):
 
 - **S3** — private bucket serving the static site
-- **CloudFront** — CDN distribution with HTTPS redirect, HTTP/2+3, and OAC-based S3 access
+- **CloudFront** — CDN distribution with HTTPS redirect, HTTP/2+3, security headers, and OAC-based S3 access
 - **ACM** — TLS certificate for `jluszcz.com` and `www.jluszcz.com`
-- **Route 53** — hosted zone with A records for apex and `www`, plus a TXT record for Bluesky ATProto verification
+- **Route 53** — hosted zone with A and AAAA records for apex and `www`, plus a TXT record for Bluesky ATProto verification
 - **IAM** — OIDC-based GitHub Actions role, assumable only from `main`, scoped to `s3:PutObject` on `index.html`, plus invalidating the site's CloudFront distribution
 
 ## Deployment
@@ -29,8 +29,8 @@ Three things the deploy depends on:
 
 - **The upload sets `--content-type` explicitly.** The minified HTML is written
   to `index.min`, which has no extension for the CLI to infer a MIME type from,
-  so without it the page is served as `binary/octet-stream` and only renders
-  because browsers sniff it.
+  so without it the page is served as `binary/octet-stream`, which browsers
+  won't render because the site sends `nosniff`.
 - **The upload sets `Cache-Control: public, max-age=0, s-maxage=86400`.** Browsers
   revalidate on every visit, and CloudFront keeps the page until it is
   invalidated, or for a day at most.
